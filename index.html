@@ -1,0 +1,1214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>网页版虚拟乐器：马林巴</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11100e;
+      --panel: #1b1815;
+      --panel-2: #24201b;
+      --ink: #f7efe2;
+      --muted: #b7aa9a;
+      --rosewood-a: #8f3f27;
+      --rosewood-b: #5d2419;
+      --rosewood-c: #c06c3a;
+      --rail: #2c2824;
+      --metal: #c7c1b2;
+      --metal-dim: #837b70;
+      --teal: #53c3b1;
+      --amber: #d9a441;
+      --danger: #ef6f5c;
+      --focus: #84dfcf;
+      --shadow: rgba(0, 0, 0, 0.34);
+      font-family: Inter, "SF Pro Display", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+      margin: 0;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(151, 71, 38, 0.16), transparent 34rem),
+        linear-gradient(180deg, #171411 0%, #0f0e0c 62%, #141210 100%);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto minmax(34rem, 1fr) auto;
+      gap: 1rem;
+      padding: 1rem;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: minmax(14rem, 1fr) auto;
+      gap: 1rem;
+      align-items: center;
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      min-width: 0;
+    }
+
+    .mark {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 0.5rem;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.22), transparent 36%),
+        linear-gradient(140deg, var(--rosewood-c), var(--rosewood-a) 46%, var(--rosewood-b));
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 0.8rem 1.8rem var(--shadow);
+      position: relative;
+      flex: 0 0 auto;
+    }
+
+    .mark::before,
+    .mark::after {
+      content: "";
+      position: absolute;
+      left: 0.55rem;
+      right: 0.55rem;
+      height: 0.18rem;
+      border-radius: 999px;
+      background: rgba(255, 236, 194, 0.52);
+    }
+
+    .mark::before {
+      top: 0.95rem;
+    }
+
+    .mark::after {
+      bottom: 0.95rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      line-height: 1.2;
+      font-weight: 760;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0.3rem 0 0;
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .status {
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 2.5rem;
+      padding: 0.55rem 0.8rem;
+      border-radius: 0.5rem;
+      color: #f3eadc;
+      background: rgba(36, 32, 27, 0.78);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 0.58rem;
+      height: 0.58rem;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 0.8rem rgba(217, 164, 65, 0.62);
+    }
+
+    .status.ready .dot {
+      background: var(--teal);
+      box-shadow: 0 0 0.85rem rgba(83, 195, 177, 0.7);
+    }
+
+    .stage {
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 22rem;
+      gap: 1rem;
+      align-items: stretch;
+      min-height: 0;
+    }
+
+    .instrument-shell {
+      min-width: 0;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 8rem),
+        linear-gradient(140deg, #211c18, #151310 62%, #1d1915);
+      border-radius: 0.5rem;
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 1.2rem 3.2rem var(--shadow);
+      overflow: hidden;
+      position: relative;
+      display: grid;
+      grid-template-rows: auto minmax(24rem, 1fr);
+    }
+
+    .control-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(8rem, 1fr));
+      gap: 0.75rem;
+      align-items: center;
+      padding: 0.9rem;
+      background: rgba(18, 16, 14, 0.74);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .control {
+      min-width: 0;
+      display: grid;
+      gap: 0.38rem;
+    }
+
+    .control label,
+    .control-title {
+      color: var(--muted);
+      font-size: 0.78rem;
+      line-height: 1.2;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      min-width: 0;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      min-width: 4.5rem;
+      accent-color: var(--teal);
+    }
+
+    .value-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.7rem;
+      height: 1.65rem;
+      padding: 0 0.4rem;
+      border-radius: 0.45rem;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 0.8rem;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.35rem;
+    }
+
+    .mini-button,
+    .mode-button {
+      min-height: 2.1rem;
+      border-radius: 0.45rem;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+    }
+
+    .mini-button:hover,
+    .mode-button:hover {
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    .mode-button.active {
+      color: #06221f;
+      background: var(--teal);
+      box-shadow: 0 0.7rem 1.4rem rgba(83, 195, 177, 0.18);
+    }
+
+    .octave-buttons {
+      display: grid;
+      grid-template-columns: 2.1rem minmax(2.6rem, 1fr) 2.1rem;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    .octave-readout {
+      min-height: 2.1rem;
+      border-radius: 0.45rem;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.07);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .instrument-viewport {
+      min-width: 0;
+      overflow: auto;
+      position: relative;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 7.5rem 100%,
+        linear-gradient(180deg, #2a251f 0%, #191613 42%, #12100f 100%);
+      scrollbar-color: var(--rosewood-c) rgba(255, 255, 255, 0.06);
+    }
+
+    .instrument {
+      position: relative;
+      width: 2300px;
+      min-height: 31rem;
+      padding-top: 1rem;
+      isolation: isolate;
+    }
+
+    .rail {
+      position: absolute;
+      left: 2rem;
+      right: 2rem;
+      height: 1rem;
+      border-radius: 999px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent 46%),
+        linear-gradient(90deg, #37312b, #191613 42%, #40382e);
+      box-shadow: 0 0.45rem 1.1rem rgba(0, 0, 0, 0.3);
+      z-index: 2;
+    }
+
+    .rail.top {
+      top: 9.3rem;
+    }
+
+    .rail.bottom {
+      top: 17.6rem;
+    }
+
+    .pipes,
+    .bars {
+      position: absolute;
+      inset: 0;
+    }
+
+    .pipes {
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .bars {
+      z-index: 3;
+    }
+
+    .pipe {
+      position: absolute;
+      top: 16rem;
+      width: 1.45rem;
+      border-radius: 0 0 999px 999px;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.26), transparent 18% 70%, rgba(0, 0, 0, 0.32)),
+        linear-gradient(180deg, var(--metal), #6f695e);
+      box-shadow:
+        inset 0.18rem 0 0 rgba(255, 255, 255, 0.2),
+        inset -0.2rem 0 0 rgba(0, 0, 0, 0.22),
+        0 0.5rem 1.4rem rgba(0, 0, 0, 0.22);
+      opacity: 0.88;
+      transform: translateX(-50%);
+    }
+
+    .pipe::before {
+      content: "";
+      position: absolute;
+      top: -0.18rem;
+      left: -0.25rem;
+      right: -0.25rem;
+      height: 0.42rem;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #eee7d5, #8a8172);
+    }
+
+    .pipe.low {
+      width: 2.1rem;
+      border-radius: 0 0 0.55rem 0.55rem;
+    }
+
+    .bar {
+      position: absolute;
+      border-radius: 0.42rem;
+      color: #fff8ea;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.14), transparent 18% 82%, rgba(0, 0, 0, 0.18)),
+        repeating-linear-gradient(96deg, rgba(255, 232, 182, 0.07) 0 0.18rem, transparent 0.18rem 0.52rem),
+        linear-gradient(180deg, var(--rosewood-c), var(--rosewood-a) 38%, var(--rosewood-b));
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+        inset 0 -0.35rem 0.55rem rgba(52, 18, 10, 0.38),
+        0 0.6rem 1.3rem rgba(0, 0, 0, 0.34);
+      transform: translateX(-50%);
+      transition: transform 90ms ease, filter 90ms ease, box-shadow 90ms ease;
+      touch-action: none;
+      user-select: none;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.42rem 0.18rem;
+    }
+
+    .bar::before,
+    .bar::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      width: 0.46rem;
+      height: 0.46rem;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f5e9ca, #7b3d29 64%, #2b120c);
+      box-shadow: 0 0 0.2rem rgba(0, 0, 0, 0.22);
+    }
+
+    .bar::before {
+      top: 0.55rem;
+    }
+
+    .bar::after {
+      bottom: 0.55rem;
+    }
+
+    .bar.accidental {
+      filter: saturate(0.88) brightness(0.8);
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.11), transparent 20% 80%, rgba(0, 0, 0, 0.22)),
+        repeating-linear-gradient(96deg, rgba(255, 232, 182, 0.05) 0 0.16rem, transparent 0.16rem 0.48rem),
+        linear-gradient(180deg, #7f3626, #3b1913);
+    }
+
+    .bar:hover {
+      filter: brightness(1.08) saturate(1.05);
+    }
+
+    .bar.active {
+      transform: translateX(-50%) translateY(0.22rem) scale(0.985);
+      filter: brightness(1.23) saturate(1.14);
+      box-shadow:
+        inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+        inset 0 -0.35rem 0.55rem rgba(52, 18, 10, 0.36),
+        0 0.28rem 0.9rem rgba(0, 0, 0, 0.4),
+        0 0 1.1rem rgba(217, 164, 65, 0.3);
+    }
+
+    .bar:focus-visible,
+    .mini-button:focus-visible,
+    .mode-button:focus-visible {
+      outline: 0.16rem solid var(--focus);
+      outline-offset: 0.12rem;
+    }
+
+    .note-name,
+    .key-name {
+      position: relative;
+      z-index: 1;
+      text-shadow: 0 0.08rem 0.18rem rgba(0, 0, 0, 0.38);
+    }
+
+    .note-name {
+      font-size: 0.76rem;
+      font-weight: 740;
+      line-height: 1.1;
+    }
+
+    .key-name {
+      min-width: 1.25rem;
+      min-height: 1.1rem;
+      padding: 0.08rem 0.18rem;
+      border-radius: 0.25rem;
+      display: grid;
+      place-items: center;
+      color: #2a180f;
+      background: rgba(255, 239, 202, 0.78);
+      font-size: 0.66rem;
+      line-height: 1;
+      font-weight: 760;
+      text-transform: uppercase;
+    }
+
+    .key-name:empty {
+      visibility: hidden;
+    }
+
+    .mallets {
+      position: absolute;
+      left: 2.6rem;
+      top: 1.3rem;
+      width: 13rem;
+      height: 7rem;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0.92;
+    }
+
+    .mallet {
+      position: absolute;
+      left: 1rem;
+      top: 3.2rem;
+      width: 11rem;
+      height: 0.28rem;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #d8c7a6, #7d5737);
+      transform-origin: 0.7rem 50%;
+      box-shadow: 0 0.24rem 0.8rem rgba(0, 0, 0, 0.28);
+    }
+
+    .mallet::after {
+      content: "";
+      position: absolute;
+      right: -0.55rem;
+      top: 50%;
+      width: 1.35rem;
+      height: 1.35rem;
+      border-radius: 50%;
+      transform: translateY(-50%);
+      background:
+        radial-gradient(circle at 35% 32%, rgba(255, 255, 255, 0.4), transparent 28%),
+        radial-gradient(circle, #e5d8ba, #a98d69 72%);
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1), 0 0.32rem 0.7rem rgba(0, 0, 0, 0.28);
+    }
+
+    .mallet.one {
+      transform: rotate(-24deg);
+    }
+
+    .mallet.two {
+      top: 4.9rem;
+      transform: rotate(-9deg);
+    }
+
+    .side-panel {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 1rem;
+      min-width: 0;
+    }
+
+    .info-card,
+    .meter-card {
+      background: rgba(27, 24, 21, 0.84);
+      border-radius: 0.5rem;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 1rem 2.4rem rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+    }
+
+    .meter-card {
+      padding: 0.9rem;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .meter-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .last-note {
+      color: var(--ink);
+      font-weight: 740;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .level {
+      height: 0.85rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+    }
+
+    .level-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--teal), var(--amber), var(--danger));
+      transition: width 110ms ease-out;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+    }
+
+    details {
+      min-height: 0;
+    }
+
+    summary {
+      min-height: 3rem;
+      padding: 0.9rem 1rem;
+      cursor: pointer;
+      color: var(--ink);
+      font-weight: 720;
+      list-style: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .info-content {
+      padding: 0.2rem 1rem 1rem;
+      max-height: 33rem;
+      overflow: auto;
+      color: #e8ddce;
+    }
+
+    .info-content h2 {
+      margin: 1rem 0 0.45rem;
+      font-size: 0.9rem;
+      color: #f8ead4;
+    }
+
+    .info-content p {
+      margin: 0.35rem 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.58;
+    }
+
+    .footer {
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 1120px) {
+      .stage {
+        grid-template-columns: 1fr;
+      }
+
+      .side-panel {
+        grid-template-columns: minmax(18rem, 0.8fr) minmax(20rem, 1.2fr);
+        grid-template-rows: auto;
+      }
+
+      .info-content {
+        max-height: 18rem;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .topbar {
+        grid-template-columns: 1fr;
+      }
+
+      .status {
+        justify-self: start;
+      }
+
+      .control-strip {
+        grid-template-columns: repeat(2, minmax(9rem, 1fr));
+      }
+
+      .side-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .instrument {
+        min-height: 30rem;
+      }
+    }
+
+    @media (max-width: 580px) {
+      .app {
+        padding: 0.65rem;
+      }
+
+      .brand {
+        align-items: flex-start;
+      }
+
+      .mark {
+        width: 2.45rem;
+        height: 2.45rem;
+      }
+
+      h1 {
+        font-size: 1.24rem;
+      }
+
+      .subtitle {
+        font-size: 0.86rem;
+      }
+
+      .control-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .footer {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true"></div>
+        <div>
+          <h1>马林巴 Marimba</h1>
+          <p class="subtitle">61 键五八度木质键盘打击乐器</p>
+        </div>
+      </div>
+      <div class="status" id="audioStatus" role="status" aria-live="polite">
+        <span class="dot" aria-hidden="true"></span>
+        <span>音频待命</span>
+      </div>
+    </header>
+
+    <section class="stage" aria-label="马林巴虚拟乐器">
+      <div class="instrument-shell">
+        <div class="control-strip" aria-label="音色控制">
+          <div class="control">
+            <label for="malletRange">琴槌</label>
+            <div class="range-row">
+              <input id="malletRange" type="range" min="0" max="100" value="38">
+              <span class="value-pill" id="malletValue">软</span>
+            </div>
+          </div>
+          <div class="control">
+            <label for="resonanceRange">共鸣管</label>
+            <div class="range-row">
+              <input id="resonanceRange" type="range" min="0" max="100" value="76">
+              <span class="value-pill" id="resonanceValue">76</span>
+            </div>
+          </div>
+          <div class="control">
+            <label for="releaseRange">余音</label>
+            <div class="range-row">
+              <input id="releaseRange" type="range" min="20" max="100" value="82">
+              <span class="value-pill" id="releaseValue">82</span>
+            </div>
+          </div>
+          <div class="control">
+            <span class="control-title">键盘八度</span>
+            <div class="octave-buttons">
+              <button class="mini-button" id="octDown" type="button" aria-label="键盘八度降低">-</button>
+              <span class="octave-readout" id="octaveReadout">C4</span>
+              <button class="mini-button" id="octUp" type="button" aria-label="键盘八度升高">+</button>
+            </div>
+          </div>
+          <div class="control">
+            <span class="control-title">演奏模式</span>
+            <div class="segmented">
+              <button class="mode-button active" id="singleMode" type="button">单击</button>
+              <button class="mode-button" id="rollMode" type="button">颤音</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="instrument-viewport" id="viewport" aria-label="可横向滚动的马林巴键盘">
+          <div class="instrument" id="instrument">
+            <div class="mallets" aria-hidden="true">
+              <div class="mallet one"></div>
+              <div class="mallet two"></div>
+            </div>
+            <div class="rail top" aria-hidden="true"></div>
+            <div class="rail bottom" aria-hidden="true"></div>
+            <div class="pipes" id="pipes" aria-hidden="true"></div>
+            <div class="bars" id="bars"></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <section class="meter-card" aria-label="演奏状态">
+          <div class="meter-header">
+            <span>当前音</span>
+            <span class="last-note" id="lastNote">--</span>
+          </div>
+          <div class="level" aria-hidden="true">
+            <div class="level-fill" id="levelFill"></div>
+          </div>
+          <div class="control">
+            <label for="volumeRange">总音量</label>
+            <div class="range-row">
+              <input id="volumeRange" type="range" min="0" max="100" value="72">
+              <span class="value-pill" id="volumeValue">72</span>
+            </div>
+          </div>
+          <div class="preset-grid" aria-label="和弦预设">
+            <button class="mini-button" type="button" data-chord="Cmaj7">Cmaj7</button>
+            <button class="mini-button" type="button" data-chord="Am9">Am9</button>
+            <button class="mini-button" type="button" data-chord="Fadd9">Fadd9</button>
+          </div>
+        </section>
+
+        <details class="info-card" open>
+          <summary>乐器档案</summary>
+          <div class="info-content">
+            <h2>分类</h2>
+            <p>马林巴是有固定音高的击奏体鸣乐器，属于木琴家族，也是交响乐团和打击乐团里的核心旋律打击乐器。</p>
+            <h2>起源</h2>
+            <p>它从非洲木板与葫芦共鸣器的民俗形制出发，17-18 世纪在中美洲发展为标准键盘排布，20 世纪由金属共鸣管和红木音条定型为音乐厅乐器。</p>
+            <h2>结构</h2>
+            <p>专业马林巴多用玫瑰木音条，每根音条下方对应独立金属共鸣管。五八度 61 键能从低音区铺开厚重和声，也能在高音区保持清亮而不尖锐。</p>
+            <h2>音色</h2>
+            <p>低音饱满低沉，中音温润通透，高音清亮柔和；相比普通木琴，它的共鸣更深、余音更长，常被形容为“打击乐里的大提琴”。</p>
+            <h2>技法</h2>
+            <p>演奏者常用二槌或四槌击奏，能够完成旋律、双音、和弦、分解和弦、颤音与多声部复调。</p>
+          </div>
+        </details>
+      </aside>
+    </section>
+
+    <footer class="footer">
+      <span>C2-C7 · 五八度</span>
+      <span>玫瑰木音条 · 金属共鸣管 · 绒槌触感</span>
+    </footer>
+  </main>
+
+  <script>
+    const NOTE_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
+    const NATURAL_ORDER = ["C", "D", "E", "F", "G", "A", "B"];
+    const KEY_MAP = [
+      ["a", 0], ["w", 1], ["s", 2], ["e", 3], ["d", 4], ["f", 5], ["t", 6],
+      ["g", 7], ["y", 8], ["h", 9], ["u", 10], ["j", 11], ["k", 12], ["o", 13],
+      ["l", 14], ["p", 15], [";", 16], ["'", 17]
+    ];
+    const CHORDS = {
+      Cmaj7: [60, 64, 67, 71],
+      Am9: [57, 60, 64, 67, 71],
+      Fadd9: [53, 57, 60, 67]
+    };
+
+    const notes = [];
+    const bars = new Map();
+    const activeKeys = new Set();
+    const rollTimers = new Map();
+    let audio = null;
+    let keyboardBaseMidi = 60;
+    let isRollMode = false;
+    let meterTimeout = 0;
+
+    const barsEl = document.getElementById("bars");
+    const pipesEl = document.getElementById("pipes");
+    const statusEl = document.getElementById("audioStatus");
+    const lastNoteEl = document.getElementById("lastNote");
+    const levelFillEl = document.getElementById("levelFill");
+    const viewportEl = document.getElementById("viewport");
+    const malletRange = document.getElementById("malletRange");
+    const resonanceRange = document.getElementById("resonanceRange");
+    const releaseRange = document.getElementById("releaseRange");
+    const volumeRange = document.getElementById("volumeRange");
+    const malletValue = document.getElementById("malletValue");
+    const resonanceValue = document.getElementById("resonanceValue");
+    const releaseValue = document.getElementById("releaseValue");
+    const volumeValue = document.getElementById("volumeValue");
+    const octaveReadout = document.getElementById("octaveReadout");
+    const singleModeButton = document.getElementById("singleMode");
+    const rollModeButton = document.getElementById("rollMode");
+
+    function midiToFreq(midi) {
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    function midiToName(midi) {
+      const pc = NOTE_NAMES[midi % 12];
+      const octave = Math.floor(midi / 12) - 1;
+      return `${pc}${octave}`;
+    }
+
+    function isAccidental(midi) {
+      return NOTE_NAMES[midi % 12].includes("#");
+    }
+
+    function naturalIndexForMidi(midi) {
+      let count = 0;
+      for (let m = 36; m <= midi; m += 1) {
+        if (!isAccidental(m)) count += 1;
+      }
+      return count - 1;
+    }
+
+    function accidentalOffset(pc) {
+      if (pc === "C#") return 0.58;
+      if (pc === "D#") return 0.58;
+      if (pc === "F#") return 0.58;
+      if (pc === "G#") return 0.58;
+      if (pc === "A#") return 0.58;
+      return 0;
+    }
+
+    function xPositionForMidi(midi) {
+      const pc = NOTE_NAMES[midi % 12];
+      const step = 60;
+      const left = 76;
+      if (!pc.includes("#")) {
+        return left + naturalIndexForMidi(midi) * step;
+      }
+      const previousNatural = midi - 1;
+      return left + (naturalIndexForMidi(previousNatural) + accidentalOffset(pc)) * step;
+    }
+
+    function updateLabels() {
+      const mallet = Number(malletRange.value);
+      malletValue.textContent = mallet < 34 ? "绒" : mallet < 68 ? "软" : "硬";
+      resonanceValue.textContent = resonanceRange.value;
+      releaseValue.textContent = releaseRange.value;
+      volumeValue.textContent = volumeRange.value;
+      octaveReadout.textContent = midiToName(keyboardBaseMidi).replace(/\d$/, Math.floor(keyboardBaseMidi / 12) - 1);
+      for (const note of notes) {
+        const el = bars.get(note.midi);
+        if (!el) continue;
+        const keyEntry = KEY_MAP.find(([, offset]) => keyboardBaseMidi + offset === note.midi);
+        el.querySelector(".key-name").textContent = keyEntry ? keyEntry[0] : "";
+      }
+    }
+
+    function createImpulse(ctx) {
+      const seconds = 2.1;
+      const rate = ctx.sampleRate;
+      const length = Math.floor(rate * seconds);
+      const impulse = ctx.createBuffer(2, length, rate);
+      for (let channel = 0; channel < 2; channel += 1) {
+        const data = impulse.getChannelData(channel);
+        for (let i = 0; i < length; i += 1) {
+          const t = i / length;
+          const shimmer = Math.sin(i * 0.021 + channel) * 0.35;
+          data[i] = (Math.random() * 2 - 1 + shimmer) * Math.pow(1 - t, 5.3) * 0.23;
+        }
+      }
+      return impulse;
+    }
+
+    function ensureAudio() {
+      if (audio) {
+        if (audio.ctx.state === "suspended") audio.ctx.resume();
+        return audio;
+      }
+
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioContext();
+      const master = ctx.createGain();
+      const compressor = ctx.createDynamicsCompressor();
+      const convolver = ctx.createConvolver();
+      const reverbGain = ctx.createGain();
+
+      master.gain.value = Number(volumeRange.value) / 100 * 0.82;
+      compressor.threshold.value = -15;
+      compressor.knee.value = 24;
+      compressor.ratio.value = 4;
+      compressor.attack.value = 0.004;
+      compressor.release.value = 0.18;
+      convolver.buffer = createImpulse(ctx);
+      reverbGain.gain.value = 0.18;
+
+      master.connect(compressor);
+      compressor.connect(ctx.destination);
+      convolver.connect(reverbGain);
+      reverbGain.connect(compressor);
+
+      audio = { ctx, master, convolver, reverbGain };
+      statusEl.classList.add("ready");
+      statusEl.querySelector("span:last-child").textContent = "音频已启动";
+      return audio;
+    }
+
+    function envelopeParam(param, now, attack, peak, decay, floor = 0.0001) {
+      param.cancelScheduledValues(now);
+      param.setValueAtTime(floor, now);
+      param.exponentialRampToValueAtTime(Math.max(peak, floor), now + attack);
+      param.exponentialRampToValueAtTime(floor, now + attack + decay);
+    }
+
+    function makeNoiseBuffer(ctx, seconds) {
+      const length = Math.max(1, Math.floor(ctx.sampleRate * seconds));
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i += 1) {
+        const t = i / length;
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, 2);
+      }
+      return buffer;
+    }
+
+    function playNote(midi, velocity = 0.8, strike = 0.5) {
+      const note = notes.find((item) => item.midi === midi);
+      if (!note) return;
+      const engine = ensureAudio();
+      const { ctx, master, convolver } = engine;
+      const now = ctx.currentTime;
+      const mallet = Number(malletRange.value) / 100;
+      const resonance = Number(resonanceRange.value) / 100;
+      const release = Number(releaseRange.value) / 100;
+      const f = note.freq;
+      const lowFactor = 1 - (midi - 36) / 60;
+      const baseDecay = (1.1 + lowFactor * 2.7) * (0.58 + release * 0.72);
+      const edge = Math.min(1, Math.abs(strike - 0.5) * 2);
+      const amp = Math.min(0.95, Math.max(0.14, velocity)) * 0.35;
+      const voice = ctx.createGain();
+      const pan = ctx.createStereoPanner();
+      const dryGain = ctx.createGain();
+      const wetGain = ctx.createGain();
+
+      dryGain.gain.value = 0.92;
+      wetGain.gain.value = 0.13 + resonance * 0.26;
+      voice.connect(pan);
+      pan.pan.value = (note.x / 2220) * 1.5 - 0.75;
+      pan.connect(dryGain);
+      pan.connect(wetGain);
+      dryGain.connect(master);
+      wetGain.connect(convolver);
+
+      const partials = [
+        { ratio: 1, gain: 1.0, decay: baseDecay, detune: 0 },
+        { ratio: 4.01, gain: 0.2 + mallet * 0.22 + edge * 0.1, decay: baseDecay * 0.36, detune: edge * 8 },
+        { ratio: 9.18, gain: 0.055 + mallet * 0.12 + edge * 0.09, decay: baseDecay * 0.18, detune: -edge * 9 },
+        { ratio: 13.56, gain: 0.025 + mallet * 0.05, decay: baseDecay * 0.11, detune: edge * 14 }
+      ];
+
+      partials.forEach((partial) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f * partial.ratio, now);
+        osc.detune.setValueAtTime(partial.detune, now);
+        envelopeParam(gain.gain, now, 0.006 + lowFactor * 0.006, amp * partial.gain, partial.decay);
+        osc.connect(gain);
+        gain.connect(voice);
+        osc.start(now);
+        osc.stop(now + partial.decay + 0.08);
+      });
+
+      const tube = ctx.createBiquadFilter();
+      const tubeGain = ctx.createGain();
+      tube.type = "bandpass";
+      tube.frequency.value = f;
+      tube.Q.value = 7 + resonance * 13 + lowFactor * 5;
+      envelopeParam(tubeGain.gain, now, 0.018, amp * (0.18 + resonance * 0.34), baseDecay * 0.95);
+      const tubeOsc = ctx.createOscillator();
+      tubeOsc.type = "triangle";
+      tubeOsc.frequency.setValueAtTime(f, now);
+      tubeOsc.connect(tube);
+      tube.connect(tubeGain);
+      tubeGain.connect(voice);
+      tubeOsc.start(now);
+      tubeOsc.stop(now + baseDecay + 0.12);
+
+      const noise = ctx.createBufferSource();
+      const noiseBand = ctx.createBiquadFilter();
+      const noiseGain = ctx.createGain();
+      noise.buffer = makeNoiseBuffer(ctx, 0.08 + mallet * 0.035);
+      noiseBand.type = "bandpass";
+      noiseBand.frequency.value = Math.min(8200, f * (5.2 + mallet * 4.6 + edge * 2));
+      noiseBand.Q.value = 0.9 + mallet * 3.2;
+      envelopeParam(noiseGain.gain, now, 0.002, amp * (0.035 + mallet * 0.16 + edge * 0.1), 0.045 + mallet * 0.035);
+      noise.connect(noiseBand);
+      noiseBand.connect(noiseGain);
+      noiseGain.connect(voice);
+      noise.start(now);
+      noise.stop(now + 0.16);
+
+      setTimeout(() => {
+        voice.disconnect();
+      }, Math.ceil((baseDecay + 0.5) * 1000));
+
+      const bar = bars.get(midi);
+      if (bar) {
+        bar.classList.add("active");
+        window.setTimeout(() => bar.classList.remove("active"), 150);
+      }
+      lastNoteEl.textContent = midiToName(midi);
+      levelFillEl.style.width = `${Math.round(velocity * 100)}%`;
+      window.clearTimeout(meterTimeout);
+      meterTimeout = window.setTimeout(() => {
+        levelFillEl.style.width = "0%";
+      }, 260);
+    }
+
+    function pointerVelocity(event, element) {
+      const rect = element.getBoundingClientRect();
+      const y = Math.max(0, Math.min(rect.height, event.clientY - rect.top));
+      return 0.52 + (1 - y / rect.height) * 0.48;
+    }
+
+    function pointerStrike(event, element) {
+      const rect = element.getBoundingClientRect();
+      return Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    }
+
+    function startRoll(midi, velocity, strike, id) {
+      stopRoll(id);
+      playNote(midi, velocity, strike);
+      const interval = window.setInterval(() => {
+        const human = 0.86 + Math.random() * 0.2;
+        playNote(midi, velocity * human, Math.max(0.12, Math.min(0.88, strike + (Math.random() - 0.5) * 0.18)));
+      }, 82);
+      rollTimers.set(id, interval);
+    }
+
+    function stopRoll(id) {
+      const timer = rollTimers.get(id);
+      if (timer) {
+        window.clearInterval(timer);
+        rollTimers.delete(id);
+      }
+    }
+
+    function createInstrument() {
+      for (let midi = 36; midi <= 96; midi += 1) {
+        const pc = NOTE_NAMES[midi % 12];
+        const accidental = pc.includes("#");
+        const x = xPositionForMidi(midi);
+        const pitchRatio = (midi - 36) / 60;
+        const barHeight = accidental ? 142 - pitchRatio * 52 : 214 - pitchRatio * 82;
+        const barWidth = accidental ? 35 - pitchRatio * 7 : 47 - pitchRatio * 9;
+        const y = accidental ? 54 : 154;
+        const note = { midi, name: midiToName(midi), freq: midiToFreq(midi), accidental, x };
+        notes.push(note);
+
+        const pipe = document.createElement("div");
+        pipe.className = `pipe ${midi < 49 ? "low" : ""}`;
+        pipe.style.left = `${x}px`;
+        pipe.style.height = `${196 - pitchRatio * 126}px`;
+        pipe.style.top = `${accidental ? 136 : 225}px`;
+        pipesEl.appendChild(pipe);
+
+        const bar = document.createElement("button");
+        bar.type = "button";
+        bar.className = `bar ${accidental ? "accidental" : "natural"}`;
+        bar.dataset.midi = midi;
+        bar.setAttribute("aria-label", `${note.name} 马林巴音条`);
+        bar.style.left = `${x}px`;
+        bar.style.top = `${y}px`;
+        bar.style.width = `${barWidth}px`;
+        bar.style.height = `${barHeight}px`;
+        bar.innerHTML = `<span class="note-name">${pc === "C" || midi === 96 ? note.name : pc}</span><span class="key-name"></span>`;
+        bar.addEventListener("pointerdown", (event) => {
+          event.preventDefault();
+          bar.setPointerCapture(event.pointerId);
+          const velocity = pointerVelocity(event, bar);
+          const strike = pointerStrike(event, bar);
+          if (isRollMode) {
+            startRoll(midi, velocity, strike, event.pointerId);
+          } else {
+            playNote(midi, velocity, strike);
+          }
+        });
+        bar.addEventListener("pointerup", (event) => stopRoll(event.pointerId));
+        bar.addEventListener("pointercancel", (event) => stopRoll(event.pointerId));
+        bar.addEventListener("lostpointercapture", (event) => stopRoll(event.pointerId));
+        barsEl.appendChild(bar);
+        bars.set(midi, bar);
+      }
+    }
+
+    function setRollMode(enabled) {
+      isRollMode = enabled;
+      singleModeButton.classList.toggle("active", !enabled);
+      rollModeButton.classList.toggle("active", enabled);
+    }
+
+    function playChord(name) {
+      const chord = CHORDS[name];
+      if (!chord) return;
+      chord.forEach((midi, index) => {
+        window.setTimeout(() => playNote(midi, 0.72 - index * 0.04, 0.45 + index * 0.04), index * 18);
+      });
+    }
+
+    function wireControls() {
+      [malletRange, resonanceRange, releaseRange, volumeRange].forEach((control) => {
+        control.addEventListener("input", () => {
+          updateLabels();
+          if (audio) audio.master.gain.value = Number(volumeRange.value) / 100 * 0.82;
+        });
+      });
+      document.getElementById("octDown").addEventListener("click", () => {
+        keyboardBaseMidi = Math.max(36, keyboardBaseMidi - 12);
+        updateLabels();
+      });
+      document.getElementById("octUp").addEventListener("click", () => {
+        keyboardBaseMidi = Math.min(79, keyboardBaseMidi + 12);
+        updateLabels();
+      });
+      singleModeButton.addEventListener("click", () => setRollMode(false));
+      rollModeButton.addEventListener("click", () => setRollMode(true));
+      document.querySelectorAll("[data-chord]").forEach((button) => {
+        button.addEventListener("click", () => playChord(button.dataset.chord));
+      });
+      window.addEventListener("keydown", (event) => {
+        if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+        const found = KEY_MAP.find(([key]) => key === event.key.toLowerCase());
+        if (!found) return;
+        event.preventDefault();
+        const midi = keyboardBaseMidi + found[1];
+        if (midi < 36 || midi > 96) return;
+        activeKeys.add(event.key);
+        if (isRollMode) {
+          startRoll(midi, 0.75, 0.5, `key-${event.key}`);
+        } else {
+          playNote(midi, 0.78, 0.5);
+        }
+      });
+      window.addEventListener("keyup", (event) => {
+        activeKeys.delete(event.key);
+        stopRoll(`key-${event.key}`);
+      });
+      window.addEventListener("blur", () => {
+        rollTimers.forEach((timer) => window.clearInterval(timer));
+        rollTimers.clear();
+        activeKeys.clear();
+      });
+    }
+
+    function centerMiddleC() {
+      const middleC = bars.get(60);
+      if (!middleC) return;
+      const target = middleC.offsetLeft - viewportEl.clientWidth * 0.42;
+      viewportEl.scrollLeft = Math.max(0, target);
+    }
+
+    createInstrument();
+    wireControls();
+    updateLabels();
+    window.addEventListener("load", centerMiddleC);
+    window.addEventListener("resize", () => window.setTimeout(centerMiddleC, 80));
+  </script>
+</body>
+</html>
